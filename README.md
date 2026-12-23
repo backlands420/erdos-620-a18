@@ -1,4 +1,4 @@
-# Erdős Problem #620: a(18) = 8 in OEIS A403071
+# Erdős Problem #620: a(18) = 8 and a(19) = 9 in OEIS A403071
 
 A403071 is the Erdős–Rogers function f_{3,4}(n): the minimum, over K4-free graphs on n vertices, of the largest
 number of vertices that induce a triangle-free subgraph. OEIS lists n = 1..17 (…, a(15) = a(16) = a(17) = 8).
@@ -15,7 +15,25 @@ number of vertices that induce a triangle-free subgraph. OEIS lists n = 1..17 (�
 
 So the upper bound is a self-contained certificate; the lower bound rests on the OEIS terms.
 
-## How it was found
+## Second term: a(19) = 9 (computer-assisted, no proof certificate)
+
+* **Upper bound, a(19) ≤ 9.** Add an isolated vertex to the 18-vertex graph above: still K4-free, largest
+  triangle-free set 9.
+* **Lower bound, a(19) ≥ 9.** Every K4-free graph on 19 vertices has a triangle-free set of 9 vertices. SAT: the same
+  encoding (`sat_any.py`, solver chosen by the environment variable `SOLVER`) is UNSAT for n = 19, s = 9 and every
+  maximum degree d = 1..8, with **two solvers**: CaDiCaL 1.9.5 (d = 8 took 40 minutes) and Glucose 4 (d = 8 took
+  3 h 20 min). Logs are the `log_*.txt` files. A maximum degree of 9 or more is impossible for a counterexample, because a
+  neighbourhood is triangle-free; degree 0 is trivial.
+* **Encoding.** Vertex 0 has maximal degree d with neighbours 1..d; all degrees ≤ d (sequential counter); no K4;
+  every 9-set contains a triangle (triangle variables imply their three edges); implied clauses: every 8-set of
+  non-neighbours of 0 contains a triangle. Symmetry breaking: rows of consecutive vertices inside each block
+  {1..d} and {d+1..n−1} are lexicographically ordered (Codish–Miller–Prosser–Stuckey argument, valid for the
+  transpositions inside a block).
+* **Checks.** A separate Claude instance reviewed the encoding (verdict: sound), reran d = 1..5 and confirmed that
+  the same encoding reproduces OEIS a(7..14) both ways (UNSAT at s = a(n), SAT at s = a(n)+1). There are **no DRAT
+  proofs**: the lower bound rests on trusting the two solvers.
+
+## How a(18) was found
 
 `sat_save.py` (pysat with CaDiCaL 1.9.5): variables for the edges, clauses forbidding K4 and forcing a triangle in
 every 9-set, split by the maximum degree d of the graph (vertex 0 has neighbours 1..d; d ≤ 8 since a neighbourhood is
